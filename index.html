@@ -1,0 +1,1071 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Magical Birthday with Diamond Rain</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ========== MAIN CONTAINER ========== */
+        #main {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ========== DIAMOND RAIN LAYER ========== */
+        .diamond-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .diamond {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            transform: rotate(45deg);
+            filter: drop-shadow(0 0 3px currentColor);
+            animation: diamondFall linear infinite;
+            z-index: 2;
+        }
+
+        .micro-diamond {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.8);
+            transform: rotate(45deg);
+            filter: blur(0.3px);
+            animation: microDiamondFall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes diamondFall {
+            to {
+                transform: translateY(100vh) rotate(calc(var(--rotation) + 360deg));
+            }
+        }
+
+        @keyframes microDiamondFall {
+            to {
+                transform: translateY(100vh) translateX(var(--drift)) rotate(720deg);
+            }
+        }
+
+        .light-beam {
+            position: absolute;
+            width: 1px;
+            height: 0;
+            background: linear-gradient(to bottom, transparent, rgba(185, 242, 255, 0.8), transparent);
+            animation: beamFlash 0.5s ease-out forwards;
+            transform-origin: bottom;
+        }
+
+        @keyframes beamFlash {
+            to {
+                height: 100px;
+                opacity: 0;
+            }
+        }
+
+        /* ========== TYPEWRITER EFFECT ========== */
+        .typewriter-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: transparent;
+            display: none;
+            z-index: -1;
+        }
+
+        #typewriter-text {
+            color: #ffccff;
+            font-size: 20px;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            min-height: 200px;
+            text-shadow: 0 0 15px #ff69b4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-weight: 500;
+        }
+
+        .typewriter-cursor {
+            display: inline-block;
+            width: 4px;
+            height: 1.6em;
+            background-color: #ff69b4;
+            margin-left: 8px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .typewriter-container.fade-out {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* ========== TREE ANIMATION LAYER ========== */
+        #wrap {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            height: auto;
+            aspect-ratio: 1100/680;
+            margin: 0 auto;
+            z-index: 3;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: transparent;
+            z-index: 3;
+        }
+
+        /* ========== TEXT LAYERS ========== */
+        #text {
+            position: absolute;
+            width: 25%;
+            height: 82%;
+            left: 17%;
+            top: 12%;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #code {
+            color: rgb(196, 255, 255);
+            font-size: clamp(12px, 1.3vw, 18px);
+            line-height: 1.6;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(196, 255, 255, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(196, 255, 255, 0.3);
+            opacity: 0;
+            z-index: 11;
+        }
+
+        /* ========== CONTROLS ========== */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background: rgba(185, 242, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(185, 242, 255, 0.4);
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+            white-space: nowrap;
+        }
+
+        .control-btn:hover {
+            background: rgba(185, 242, 255, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(185, 242, 255, 0.3);
+        }
+
+        /* ========== LOVE MESSAGE ========== */
+        .love-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 1s;
+            z-index: 50;
+            text-shadow: 0 0 20px #b9f2ff, 0 0 40px #ffb6c1, 0 0 60px white;
+            background: linear-gradient(45deg, #b9f2ff, #ffb6c1, white);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* ========== STATS ========== */
+        .stats {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            color: white;
+            background: rgba(185, 242, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(185, 242, 255, 0.3);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .diamond-count {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            color: #b9f2ff;
+            font-weight: bold;
+        }
+
+        /* ========== BACKGROUND STARS ========== */
+        .background-stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 0.5px;
+            height: 0.5px;
+            background: white;
+            border-radius: 50%;
+            animation: starTwinkle 3s infinite;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.5); }
+        }
+
+        /* ========== ERROR MESSAGE ========== */
+        #error {
+            display: none;
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: rgba(255, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            #wrap {
+                aspect-ratio: 4/3;
+                max-width: 90vw;
+            }
+
+            #text {
+                position: relative;
+                width: 90%;
+                left: 5%;
+                top: 5%;
+                height: auto;
+                margin-bottom: 20px;
+            }
+
+            #code {
+                font-size: 14px;
+                padding: 15px;
+                width: 100%;
+            }
+
+            .typewriter-container {
+                width: 95%;
+                padding: 20px;
+            }
+
+            #typewriter-text {
+                font-size: clamp(1.2rem, 4vw, 1.6rem);
+                min-height: 150px;
+            }
+
+            .controls {
+                bottom: 20px;
+                gap: 10px;
+            }
+
+            .control-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .stats {
+                top: 20px;
+                right: 20px;
+                padding: 15px;
+                font-size: 0.9rem;
+            }
+
+            .love-message {
+                font-size: clamp(1.5rem, 4vw, 3rem);
+            }
+        }
+
+        @media (max-width: 480px) {
+            #main {
+                padding: 10px;
+            }
+
+            #code {
+                font-size: 12px;
+                padding: 12px;
+            }
+
+            .typewriter-container {
+                padding: 15px;
+            }
+
+            #typewriter-text {
+                font-size: 1.1rem;
+                min-height: 120px;
+                padding: 10px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+                width: 90%;
+            }
+
+            .control-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .stats {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 20px auto;
+                width: 90%;
+            }
+        }
+
+        @media (max-height: 600px) and (orientation: landscape) {
+            #wrap {
+                aspect-ratio: 16/9;
+            }
+
+            #text {
+                width: 40%;
+                left: 5%;
+                top: 5%;
+            }
+
+            #code {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+            .typewriter-container {
+                padding: 15px;
+                max-width: 700px;
+            }
+
+            #typewriter-text {
+                font-size: 1.2rem;
+                min-height: 100px;
+            }
+
+            .controls {
+                bottom: 10px;
+            }
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .hand {
+            cursor: pointer !important;
+        }
+
+        .say {
+            display: block;
+            margin-bottom: 8px;
+            opacity: 0;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== GLOW EFFECTS ========== */
+        .glow {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: glowPulse 2s infinite alternate;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        @keyframes glowPulse {
+            from { opacity: 0.3; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* ========== START BUTTON STYLES ========== */
+.start-btn {
+    background: linear-gradient(45deg, #ff69b4, #ff1493, #ff69b4) !important;
+    border: 2px solid #ff69b4 !important;
+    animation: pulseStart 2s infinite !important;
+    font-size: 1.1rem !important;
+    padding: 14px 30px !important;
+    box-shadow: 0 0 25px rgba(255, 105, 180, 0.5) !important;
+}
+
+.start-btn:hover {
+    background: linear-gradient(45deg, #ff1493, #ff69b4, #ff1493) !important;
+    transform: translateY(-4px) scale(1.05) !important;
+    box-shadow: 0 0 35px rgba(255, 105, 180, 0.7) !important;
+}
+
+@keyframes pulseStart {
+    0%, 100% { 
+        box-shadow: 0 0 20px rgba(255, 105, 180, 0.5); 
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(255, 105, 180, 0.8); 
+    }
+}
+
+/* ========== STATUS INDICATORS ========== */
+.status-indicator {
+    position: fixed;
+    top: 120px;
+    right: 40px;
+    color: #b9f2ff;
+    background: rgba(20, 40, 60, 0.8);
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(185, 242, 255, 0.3);
+    font-size: 0.9rem;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    display: none;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-dot.playing {
+    background: #4CAF50;
+    animation: dotPulse 1.5s infinite;
+}
+
+.status-dot.ready {
+    background: #FF9800;
+}
+
+@keyframes dotPulse {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* Responsive status indicator */
+@media (max-width: 768px) {
+    .status-indicator {
+        top: 100px;
+        right: 20px;
+        font-size: 0.8rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- Diamond Rain Layer -->
+    <div class="diamond-container" id="diamondRain"></div>
+    <div class="background-stars" id="backgroundStars"></div>
+    <div class="love-message" id="loveMessage">I LOVE YOU</div>
+
+    <!-- Typewriter Container -->
+    <div class="typewriter-container" id="typewriterContainer">
+        <div id="typewriter-text"></div>
+    </div>
+
+    <!-- Birthday Tree Layer -->
+    <div id="main">
+        <div id="error">
+            <a href="http://www.google.cn/chrome/intl/zh-CN/landing_chrome.html?hl=zh-CN&brand=CHMI">Chrome</a> 
+            (<a href="http://firefox.com.cn/download/">Firefox</a>)
+        </div>
+        
+        <div id="wrap">
+            <div id="text">
+                <div id="code">
+                    <span class="say">Hey you 💞</span><br>
+                    <span class="say">Happy Birthday 🎈</span><br>
+                    <span class="say">May God bless you 🍀</span><br>
+                    <span class="say">And give u many happiness 💕</span><br>
+                    <span class="say">Just saying... you're pretty awesome ❤️</span><br>
+                    <span class="say">Sending good vibes and maybe a wink 😏</span><br>
+                    <span class="say">Hope u have a great day today ❤️😘</span><br>
+                </div>
+            </div>
+            
+            <canvas id="canvas" width="1100" height="680"></canvas>
+        </div>
+    </div>
+
+    <!-- Controls & Stats -->
+    <div class="stats">
+        <div> <span class="diamond-count" id="diamondCount"></span></div>
+        <div><span id="value">touch the screen</span></div>
+        <div><span id="intensity"></span>✓ Volume Up</div>
+        <div><span id="intensity"></span>✓ Touch Screen'</div>
+
+    </div>
+
+    <div class="controls">
+         
+        <button class="control-btn" onclick="revealLove()">And Lastly 💖</button>
+    </div>
+
+    <!-- Audio -->
+    <audio id="myAudio" preload="auto">
+        <source src="aud.mp3" type="audio/mp3">
+    </audio>
+<script>
+        // ========== TYPEWRITER EFFECT ==========
+        const typewriterMessages = [
+            "Happy Birthday my love! 🎂🎈",
+            "You make my world sparkle ✨",
+            "Like these diamonds falling...",
+            "You're precious and rare 💎",
+            "May all your dreams come true 💫",
+            "Today is all about you ❤️",
+            "You deserve the world and more 🌟",
+            "I love you endlessly 💖"
+        ];
+
+        let typewriterActive = false;
+        let typewriterTimeout = null;
+
+// ========== TYPEWRITER SHOWING ALL MESSAGES ==========
+function startTypewriter() {
+    const container = document.getElementById('typewriterContainer');
+    const textElement = document.getElementById('typewriter-text');
+    
+    container.style.display = 'block';
+    container.style.opacity = '1';
+    container.classList.remove('fade-out');
+    
+    textElement.innerHTML = '';
+    
+    const messages = [
+         "It's our 4th month anniversary… and the world is wrapped in Christmas lights. But today, I realized something. 🎄 💞",
+            "The most beautiful light isn't on any tree. It's the one you sparked in my soul [Number] months ago—a gentle, steady flame that has quietly lit up every corner of my being. ✨ 🍀",
+            "Every moment with you feels like unwrapping the most precious gift, layer by layer, and finding something more wonderful underneath—your kindness, your strength, the beautiful depth of your heart. 🎁🤍",
+            "So while the world sings of a silent night, my heart is singing a symphony for you. It sings of [Number] months of your laughter being my favorite sound, your thoughts becoming my favorite conversation, and your love becoming my safest place. 🎶",
+            "I REAALY REALLY LOVE YOU ❤️",
+            "And just as my love for you grows. So do my fears",
+            "But you're My peace, My Home. You have all my trust and love. Justina & Emmanuel ❤️",
+              "Finally and Most impotantly Click the button"
+        
+    ];
+    
+    let messageIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typingSpeed = 70;
+    typewriterActive = true;
+    
+    function typeWriter() {
+        if (!typewriterActive) return;
+        
+        const currentMessage = messages[messageIndex];
+        
+        if (!isDeleting && charIndex <= currentMessage.length) {
+            // Typing current message
+            textElement.innerHTML = currentMessage.substring(0, charIndex) + 
+                                   '<span class="typewriter-cursor"></span>';
+            charIndex++;
+            typingSpeed = 30 + Math.random() * 30;
+        } else if (isDeleting && charIndex >= 0) {
+            // Deleting current message - FASTER: 0.5 seconds total
+            textElement.innerHTML = currentMessage.substring(0, charIndex) + 
+                                   '<span class="typewriter-cursor"></span>';
+            charIndex--;
+            
+            // Calculate speed for 0.5 seconds total deletion
+            typingSpeed = Math.max(10, Math.floor(500 / currentMessage.length)); // 500ms = 0.5 seconds
+            
+        }
+        
+        if (!isDeleting && charIndex > currentMessage.length) {
+            // Finished typing, pause before deleting
+            isDeleting = true;
+            typingSpeed = 5000; // Pause at end of message (5 seconds)
+        } else if (isDeleting && charIndex === 0) {
+            // Finished deleting, move to next message
+            isDeleting = false;
+            messageIndex++;
+
+            if (messageIndex >= messages.length) {
+                // All messages shown, stop or loop
+                messageIndex = 0; // Loop back to start
+                typingSpeed = 1000; // Pause before starting over
+            } else {
+                typingSpeed = 500; // Pause before next message
+            }
+        }
+        
+        setTimeout(typeWriter, typingSpeed);
+    }
+    
+    typeWriter();
+    
+    // Stop typewriter when heart is revealed
+    window.stopTypewriter = function() {
+        typewriterActive = false;
+        container.classList.add('fade-out');
+        setTimeout(() => {
+            container.style.display = 'none';
+        }, 800);
+    };
+}
+// ========== AUDIO AUTOPLAY ON LOAD ==========
+function startAudioOnLoad() {
+    const audio = document.getElementById('myAudio');
+    if (!audio) return;
+    
+    console.log("Setting up continuous 30-second loop from end of song...");
+    
+    // Preload and prepare audio
+    audio.preload = 'auto';
+    
+    // When audio metadata is loaded
+    audio.addEventListener('loadedmetadata', function() {
+        const duration = audio.duration;
+        console.log("Audio loaded, total duration:", duration, "seconds");
+        
+        // Always start from last 30 seconds
+        if (duration > 27) {
+            audio.currentTime = Math.max(0, duration - 27);
+            console.log("Started from last 30 seconds at position:", audio.currentTime, "seconds");
+        } else {
+            console.log("Audio is less than 30 seconds, playing from beginning");
+        }
+        
+        // Set up the 30-second loop function
+        function setupLoop() {
+            // Check every time the audio updates
+            audio.addEventListener('timeupdate', function loopCheck() {
+                const currentDuration = audio.duration;
+                
+                // Only apply if audio is longer than 30 seconds
+                if (currentDuration > 30) {
+                    // When we reach near the end of the song
+                    if (audio.currentTime >= currentDuration - 0.5) {
+                        // Jump back to 30 seconds before the end
+                        audio.currentTime = Math.max(0, currentDuration - 30);
+                        console.log("Looping back to last 30 seconds at position:", audio.currentTime, "seconds");
+                    }
+                }
+            });
+        }
+        
+        // Try to play automatically
+        const playPromise = audio.play();
+        
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                console.log("Audio autoplay successful!");
+                setupLoop();
+                
+            }).catch(error => {
+                console.log("Autoplay blocked by browser, will play on first interaction");
+                
+                // Play on first user click
+                const playOnInteraction = function() {
+                    audio.play().then(() => {
+                        console.log("Audio started on user interaction");
+                        setupLoop();
+                        
+                        // Remove the listener after successful play
+                        document.removeEventListener('click', playOnInteraction);
+                        document.removeEventListener('keydown', playOnInteraction);
+                        document.removeEventListener('touchstart', playOnInteraction);
+                    });
+                };
+                
+                // Add listeners for different types of interactions
+                document.addEventListener('click', playOnInteraction, { once: true });
+                document.addEventListener('keydown', playOnInteraction, { once: true });
+                document.addEventListener('touchstart', playOnInteraction, { once: true });
+            });
+        } else {
+            // Setup loop even if playPromise is undefined
+            setupLoop();
+        }
+    });
+    
+    // Also set up loop as a backup outside the loadedmetadata event
+    audio.addEventListener('timeupdate', function() {
+        const duration = audio.duration;
+        if (duration > 30 && audio.currentTime >= duration - 0.5) {
+            audio.currentTime = Math.max(0, duration - 30);
+        }
+    });
+    
+    // Load the audio file
+    audio.load();
+}
+
+// ========== STOP TYPEWRITER FUNCTION ==========
+function stopTypewriter() {
+    typewriterActive = false;
+    const container = document.getElementById('typewriterContainer');
+    if (container) {
+        container.classList.add('fade-out');
+        setTimeout(() => {
+            container.style.display = 'none';
+        }, 800);
+    }
+}
+
+        // ========== RESPONSIVE SETUP ==========
+        function setupResponsive() {
+            const canvas = document.getElementById('canvas');
+            const wrap = document.getElementById('wrap');
+            
+            function resizeCanvas() {
+                const containerWidth = wrap.clientWidth;
+                const containerHeight = Math.min(window.innerHeight * 0.8, 680);
+                
+                canvas.width = Math.min(1100, containerWidth);
+                canvas.height = Math.min(680, containerHeight);
+                
+                if (typeof tree !== 'undefined') {
+                    tree.width = canvas.width;
+                    tree.height = canvas.height;
+                    
+                    if (tree.seed) {
+                        tree.seed.x = canvas.width / 2 - 20;
+                        tree.seed.y = canvas.height - 100;
+                    }
+                }
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 100));
+        }
+
+        // ========== DIAMOND RAIN FUNCTIONS ==========
+        const diamondRain = document.getElementById('diamondRain');
+        const backgroundStars = document.getElementById('backgroundStars');
+        const loveMessage = document.getElementById('loveMessage');
+        const diamondCountElement = document.getElementById('diamondCount');
+        const valueElement = document.getElementById('value');
+        const intensityElement = document.getElementById('intensity');
+        
+        let diamondTotal = 0;
+        let rainIntensity = 50;
+        let messageRevealed = false;
+        let rainInterval;
+        
+        const diamondColors = [
+            '#b9f2ff', '#ffffff', '#fffafa', '#e6f2ff', 
+            '#ffe6f2', '#f0f8ff', '#f8f8ff'
+        ];
+
+        function createBackgroundStars() {
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = 2 + Math.random() * 4 + 's';
+                backgroundStars.appendChild(star);
+            }
+        }
+
+        function createDiamond(isMicro = false) {
+            const diamond = document.createElement('div');
+            diamond.className = isMicro ? 'micro-diamond' : 'diamond';
+            
+            diamond.style.left = Math.random() * 100 + '%';
+            diamond.style.top = '-10px';
+            
+            const color = diamondColors[Math.floor(Math.random() * diamondColors.length)];
+            diamond.style.color = color;
+            diamond.style.background = color;
+            
+            const rotation = Math.random() * 360;
+            diamond.style.setProperty('--rotation', `${rotation}deg`);
+            
+            const duration = 3 + Math.random() * 7;
+            diamond.style.animationDuration = duration + 's';
+            diamond.style.animationDelay = Math.random() * 2 + 's';
+            
+            if (isMicro) {
+                const drift = (Math.random() - 0.5) * 50;
+                diamond.style.setProperty('--drift', `${drift}px`);
+            } else {
+                const size = 1 + Math.random() * 3;
+                diamond.style.width = `${size}px`;
+                diamond.style.height = `${size}px`;
+                
+                diamondTotal++;
+                diamondCountElement.textContent = diamondTotal;
+                
+                if (diamondTotal < 100) valueElement.textContent = 'Priceless';
+                else if (diamondTotal < 500) valueElement.textContent = 'Infinite';
+                else valueElement.textContent = '∞';
+            }
+            
+            diamondRain.appendChild(diamond);
+            
+            setTimeout(() => {
+                if (diamond.parentNode) {
+                    diamond.remove();
+                    if (!isMicro && !messageRevealed) {
+                        diamondTotal--;
+                        diamondCountElement.textContent = diamondTotal;
+                    }
+                    if (!messageRevealed && Math.random() > 0.5) {
+                        setTimeout(() => createDiamond(Math.random() > 0.7), 100);
+                    }
+                }
+            }, duration * 1000);
+            
+            if (!isMicro) {
+                setTimeout(() => createLightBeam(diamond), 100);
+            }
+            
+            return diamond;
+        }
+
+        function createLightBeam(diamond) {
+            const beam = document.createElement('div');
+            beam.className = 'light-beam';
+            const rect = diamond.getBoundingClientRect();
+            beam.style.left = rect.left + rect.width / 2 + 'px';
+            beam.style.top = rect.top + 'px';
+            document.body.appendChild(beam);
+            setTimeout(() => beam.remove(), 500);
+        }
+
+        function startRain() {
+            for (let i = 0; i < rainIntensity; i++) {
+                setTimeout(() => createDiamond(), i * 100);
+            }
+            for (let i = 0; i < rainIntensity * 2; i++) {
+                setTimeout(() => createDiamond(true), i * 50);
+            }
+        }
+
+        // ========== REVEAL LOVE FUNCTION ==========
+        function revealLove() {
+            messageRevealed = true;
+            loveMessage.style.opacity = '1';
+            
+            // Stop typewriter when heart is revealed
+            stopTypewriter();
+            
+            const diamonds = document.querySelectorAll('.diamond, .micro-diamond');
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            // Clear rain interval
+            clearInterval(rainInterval);
+            
+            // Animate diamonds to form heart
+            diamonds.forEach((diamond, index) => {
+                const angle = (index / diamonds.length) * Math.PI * 2;
+                const heartX = 16 * Math.pow(Math.sin(angle), 3);
+                const heartY = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+                const scale = 10;
+                
+                setTimeout(() => {
+                    diamond.style.position = 'fixed';
+                    diamond.style.transition = 'all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                    diamond.style.left = (centerX + heartX * scale) + 'px';
+                    diamond.style.top = (centerY + heartY * scale) + 'px';
+                    diamond.style.animation = 'none';
+                    diamond.style.transform = 'rotate(45deg) scale(2)';
+                    diamond.style.boxShadow = '0 0 20px white, 0 0 40px #ff69b4';
+                    diamond.style.zIndex = '50';
+                    
+                    // Add pulsing effect
+                    setTimeout(() => {
+                        diamond.style.animation = 'diamondPulse 1.5s infinite alternate';
+                    }, 1000);
+                }, index * 30);
+            });
+            
+            // Update reveal love button
+            const revealBtn = document.querySelector('button[onclick="revealLove()"]');
+            if (reveBtn) {
+                revealBtn.disabled = true;
+                revealBtn.innerHTML = '❤️ Heart Formed ❤️';
+                revealBtn.style.opacity = '0.7';
+            }
+            
+            // Update stats
+            setTimeout(() => {
+                if (valueElement) valueElement.textContent = 'HEART FORMED 💖';
+                if (intensityElement) intensityElement.textContent = 'ETERNAL LOVE';
+            }, 2000);
+            
+            // Ensure audio is still playing (restart if paused)
+            const audio = document.getElementById('myAudio');
+            if (audio && audio.paused) {
+                audio.play().catch(console.log);
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        document.addEventListener('click', (e) => {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const diamond = createDiamond();
+                    diamond.style.left = e.clientX + Math.random() * 100 - 50 + 'px';
+                    diamond.style.top = e.clientY + 'px';
+                    diamond.style.animationDuration = '1s';
+                    if (i === 0) createGlow(e.clientX, e.clientY);
+                }, i * 50);
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.9) {
+                const diamond = createDiamond(true);
+                diamond.style.left = e.clientX + 'px';
+                diamond.style.top = e.clientY + 'px';
+                diamond.style.animationDuration = '0.5s';
+            }
+        });
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            setupResponsive();
+            createBackgroundStars();
+            startRain();
+            
+            // Start typewriter after 1 second
+            setTimeout(startTypewriter, 1000);
+            
+            // Start audio automatically on load
+            startAudioOnLoad();
+            
+            // Diamond rain interval
+            rainInterval = setInterval(() => {
+                if (!messageRevealed) {
+                    for (let i = 0; i < rainIntensity / 20; i++) {
+                        createDiamond(Math.random() > 0.5);
+                    }
+                }
+            }, 1000);
+        });
+
+        // ========== GLOW FUNCTION ==========
+        function createGlow(x, y) {
+            const glow = document.createElement('div');
+            glow.className = 'glow';
+            glow.style.left = x + 'px';
+            glow.style.top = y + 'px';
+            glow.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(glow);
+            setTimeout(() => glow.remove(), 2000);
+        }
+        
+        // ========== ADD DIAMOND PULSE ANIMATION ==========
+        // Add this CSS via JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes diamondPulse {
+                    0% { 
+                        transform: rotate(45deg) scale(1.8); 
+                        opacity: 0.8; 
+                        box-shadow: 0 0 15px white, 0 0 25px #ff69b4; 
+                    }
+                    100% { 
+                        transform: rotate(45deg) scale(2.2); 
+                        opacity: 1; 
+                        box-shadow: 0 0 25px white, 0 0 40px #ff69b4; 
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+    <!-- Include your original JS files -->
+    
+    <!-- Include your original JS files -->
+    <script src="love.js"></script>
+</body>
+</html>
